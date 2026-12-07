@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { MediaField } from "@/components/admin/MediaField";
+import { ProductIconField } from "@/components/admin/ProductIconField";
 import { CartOptionsField } from "@/components/admin/CartOptionsField";
 import { adminApi, adminGet } from "@/lib/admin/api";
 import type { AdminAddOn, AdminBandwidthPackage, AdminProduct } from "@/lib/admin/types";
@@ -66,7 +67,8 @@ export default async function EditProductPage({
             <Field name="price" label="Price (₱)" type="number" defaultValue={product.price} required />
             <Field name="subscription" label="Subscription (₱/mo)" type="number" defaultValue={product.subscription} required />
             <Field name="stock" label="Stock" type="number" defaultValue={product.stock} required />
-            <Field name="icon" label="Icon (optional)" defaultValue={product.icon ?? ""} placeholder="map / shield / signal / geo / chart / power" />
+            <Field name="promo_percent" label="Hardware promo (%)" type="number" defaultValue={product.promo_percent ?? 0} max={100} required />
+            <ProductIconField icon={product.icon} iconUrl={product.icon_url} />
             <Field className="sm:col-span-2" name="tagline" label="Tagline" defaultValue={product.tagline} required />
 
             <div className="sm:col-span-2">
@@ -88,6 +90,7 @@ export default async function EditProductPage({
               <CartOptionsField
                 initial={{
                   hardware_options: product.hardware_options ?? [],
+                  use_default_hardware_options: product.use_default_hardware_options ?? true,
                   // Never configured = every add-on offered.
                   add_on_slugs: product.add_on_slugs ?? addOns.map((a) => a.slug),
                   offers_bandwidth: product.offers_bandwidth ?? true,
@@ -133,6 +136,7 @@ function Field({
   placeholder,
   defaultValue,
   required,
+  max,
   mono,
   className = "",
 }: {
@@ -142,6 +146,7 @@ function Field({
   placeholder?: string;
   defaultValue?: string | number;
   required?: boolean;
+  max?: number;
   mono?: boolean;
   className?: string;
 }) {
@@ -152,6 +157,7 @@ function Field({
         name={name}
         type={type}
         min={type === "number" ? 0 : undefined}
+        max={max}
         placeholder={placeholder}
         defaultValue={defaultValue}
         required={required}

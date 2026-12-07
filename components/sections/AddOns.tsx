@@ -23,6 +23,11 @@ export async function AddOns() {
               </span>
               <span className="text-right">
                 <span className="block text-xl font-extrabold tracking-tight text-ink">{formatPrice(a.price)}</span>
+                {Boolean(a.monthlySubscriptionPrice) && (
+                  <span className="block text-xs text-muted">
+                    + {formatPrice(a.monthlySubscriptionPrice ?? 0)}/mo for service
+                  </span>
+                )}
                 {a.installationPrice > 0 && (
                   <span className="block text-[11px] font-semibold text-muted">
                     + {formatPrice(a.installationPrice)} installation

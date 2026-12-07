@@ -172,7 +172,12 @@ export function CartDrawer() {
                           </p>
                           {line.picked.plan && (
                             <p className="text-[11px] text-muted">
-                              then {formatPrice(line.planTotal)}/{periodWord(line.picked.months) === "year" ? "yr" : "mo"}
+                              then {formatPrice(line.picked.planUnit * line.qty)}/{periodWord(line.picked.months) === "year" ? "yr" : "mo"}
+                            </p>
+                          )}
+                          {line.picked.addOnSubscriptionUnit > 0 && (
+                            <p className="text-[11px] text-muted">
+                              Add-on services {formatPrice(line.picked.addOnSubscriptionUnit * line.qty)}/mo
                             </p>
                           )}
                           {line.subscriptionTotal > 0 && (
@@ -207,7 +212,7 @@ export function CartDrawer() {
                 </div>
                 {planTotal > 0 && (
                   <div className="flex items-center justify-between">
-                    <dt className="text-muted">Platform subscription (first period)</dt>
+                    <dt className="text-muted">Subscriptions (first period)</dt>
                     <dd className="font-semibold text-ink">{formatPrice(planTotal)}</dd>
                   </div>
                 )}

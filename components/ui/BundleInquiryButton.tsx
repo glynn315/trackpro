@@ -5,8 +5,7 @@ import { createPortal } from "react-dom";
 import { ButtonLink, Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { siteConfig } from "@/lib/site";
-
-const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "";
+import { submitInquiry } from "@/lib/inquiry";
 
 type Variant = "primary" | "secondary";
 type Status = "idle" | "submitting" | "success" | "error";
@@ -43,13 +42,11 @@ export function BundleInquiryButton({
     };
   }, [open]);
 
-  // Reset status when modal closes
-  useEffect(() => {
-    if (!open) {
-      setStatus("idle");
-      setErrorMessage("");
-    }
-  }, [open]);
+  function openInquiry() {
+    setStatus("idle");
+    setErrorMessage("");
+    setOpen(true);
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -59,42 +56,16 @@ export function BundleInquiryButton({
     const form = e.currentTarget;
     const data = new FormData(form);
 
-    if (!WEB3FORMS_KEY) {
-      // Fallback to mailto if no key
-      const subject = encodeURIComponent(`Bundle inquiry: ${bundleName}`);
-      const body = encodeURIComponent(
-        [...data.entries()]
-          .filter(([k]) => !k.startsWith("_") && k !== "access_key" && k !== "botcheck")
-          .map(([k, v]) => `${k}: ${v}`)
-          .join("\n")
-      );
-      window.location.href = `mailto:${siteConfig.contact.email}?subject=${subject}&body=${body}`;
-      setStatus("idle");
-      return;
-    }
+    data.set("bundle", bundleName);
+    if (bundlePrice) data.set("bundle_price", "PHP " + bundlePrice);
 
-    data.append("access_key", WEB3FORMS_KEY);
-    data.append("subject", `Bundle inquiry: ${bundleName}`);
-    data.append("from_name", "TrackPro Website");
-    data.append("bundle", bundleName);
-    if (bundlePrice) data.append("bundle_price", `PHP ${bundlePrice}`);
-
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: data,
-      });
-      const json = await res.json();
-      if (json.success) {
-        setStatus("success");
-        form.reset();
-      } else {
-        setStatus("error");
-        setErrorMessage(json.message || "Something went wrong. Please try again.");
-      }
-    } catch {
+    const result = await submitInquiry(data, `Bundle inquiry: ${bundleName}`);
+    if (result.ok) {
+      setStatus("success");
+      form.reset();
+    } else {
       setStatus("error");
-      setErrorMessage("Network error. Please try Messenger or call us instead.");
+      setErrorMessage(result.message);
     }
   }
 
@@ -105,7 +76,7 @@ export function BundleInquiryButton({
         variant={variant}
         size="md"
         className="w-full"
-        onClick={() => setOpen(true)}
+        onClick={openInquiry}
       >
         {ctaLabel} <Icon name="arrow" className="h-4 w-4" />
       </Button>

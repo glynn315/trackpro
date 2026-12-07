@@ -196,10 +196,14 @@ function PlanForm({
             </select>
           </div>
         </div>
+        <div>
+          <Label htmlFor="yearly_discount">Yearly checkout discount (%)</Label>
+          <input id="yearly_discount" name="yearly_discount" type="number" min={0} max={100} defaultValue={plan?.yearly_discount ?? 0} className={inputCls} />
+          <p className="mt-1 text-xs text-gray-500">Applies when a customer chooses yearly billing for a monthly plan in the product modal.</p>
+        </div>
         {plan && (plan.active_subscriptions_count ?? 0) > 0 && (
           <p className="-mt-1 text-xs text-amber-700">
-            Changing the name, price or billing applies to this plan&apos;s current subscribers from their
-            next invoice.
+            Standard subscriptions use plan changes from their next invoice. Yearly checkout subscriptions keep their purchased terms.
           </p>
         )}
 

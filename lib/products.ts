@@ -17,7 +17,10 @@ export type CatalogProduct = {
   model: string;
   category: string;
   icon: string;
+  iconUrl?: string | null;
   price: number;
+  promoPercent?: number;
+  unitsSold?: number;
   subscription: number;
   tagline: string;
   description?: string;
@@ -41,7 +44,7 @@ export type CatalogProduct = {
 export type HardwareOption = { name: string; price: number; image_url?: string | null };
 
 /** A video bandwidth package, priced per device per month. */
-export type BandwidthPackage = { slug: string; name: string; description: string; price: number };
+export type BandwidthPackage = { slug: string; name: string; category?: string; description: string; price: number };
 
 type StaticProduct = (typeof staticProducts)[number];
 
@@ -51,6 +54,9 @@ type ApiProduct = {
   model: string | null;
   category: string | null;
   icon: string | null;
+  icon_url?: string | null;
+  promo_percent?: number;
+  units_sold?: number | null;
   price: number;
   subscription: number | null;
   tagline: string | null;
@@ -106,6 +112,9 @@ function fromApi(live: ApiProduct, base?: StaticProduct): CatalogProduct {
     model: live.model || base?.model || "—",
     category: live.category || base?.category || "GPS",
     icon: normalizeIcon(live.icon || base?.icon),
+    iconUrl: live.icon_url,
+    promoPercent: live.promo_percent ?? 0,
+    unitsSold: live.units_sold ?? 0,
     price: live.price,
     subscription: live.subscription ?? 0,
     tagline: live.tagline || base?.tagline || "",
@@ -146,8 +155,7 @@ export const NO_CART_CHOICES = {
 } as const;
 
 /**
- * `icon` is a free-text field in the admin product form, so it can be blank or
- * a name we have no artwork for. Fall back rather than render an empty tile.
+ * Resolve built-in icon names for static and older catalog entries.
  */
 function normalizeIcon(icon?: string | null): string {
   const key = (icon ?? "").trim().toLowerCase();

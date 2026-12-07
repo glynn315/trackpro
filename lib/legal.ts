@@ -4,7 +4,7 @@
  */
 
 export type LegalBlock =
-  | { type: "p"; text: string }
+  | { type: "p"; text: string; link?: { label: string; href: string } }
   | { type: "list"; items: readonly string[] }
   | { type: "h3"; text: string };
 
@@ -193,7 +193,190 @@ export const serviceAgreement: LegalDoc = {
   ],
 };
 
-export const legalDocs = [privacyPolicy, termsOfService, warrantyPolicy, serviceAgreement] as const;
+export const returnAndRefundPolicy: LegalDoc = {
+  slug: "return-and-refund-policy",
+  title: "Return and Refund Policy",
+  description: "TrackPro’s eligibility, procedures, and timelines for returns, replacements, and refunds.",
+  sections: [
+    {
+      blocks: [
+        p("TrackPro GPS Tracking Solutions is committed to providing reliable GPS tracking devices, fleet management solutions, and professional installation services. This policy outlines the conditions and procedures for requesting product returns, replacements, and refunds."),
+      ],
+    },
+    {
+      heading: "Return Eligibility",
+      blocks: [
+        p("Customers may request a return, replacement, or refund under the following circumstances:"),
+        list(
+          "The product has a manufacturing defect.",
+          "The product is defective or non-functional upon delivery.",
+          "An incorrect product was delivered.",
+          "The product received does not match the confirmed order or advertised specifications.",
+          "The product was damaged during delivery.",
+          "Other circumstances covered by applicable Philippine consumer protection laws.",
+        ),
+        p("Customers are encouraged to report delivery-related concerns within seven (7) calendar days from receipt of the product. This reporting period does not limit the customer's applicable statutory or warranty rights."),
+      ],
+    },
+    {
+      heading: "Return Requirements",
+      blocks: [
+        p("Customers requesting a return should provide the following:"),
+        list(
+          "Proof of purchase, Sales Invoice, or Order Reference Number.",
+          "Customer name and contact information.",
+          "Product model and IMEI or serial number, where applicable.",
+          "Reason for requesting a return or refund.",
+          "Photographs or videos showing the reported issue, if available.",
+          "Original accessories and packaging, where reasonably available.",
+        ),
+        p("Products may be subject to technical inspection to determine the cause of the reported issue and the appropriate resolution."),
+      ],
+    },
+    {
+      heading: "Non-Returnable and Non-Refundable Conditions",
+      blocks: [
+        p("Returns or refunds may be declined under the following circumstances, subject to applicable consumer protection laws:"),
+        list(
+          "Change of mind after purchasing a correctly supplied and non-defective product.",
+          "Damage caused by customer misuse, negligence, or accidents.",
+          "Damage caused by improper installation performed by unauthorized persons.",
+          "Unauthorized repairs or modifications that caused the reported defect.",
+          "Damage caused by electrical surges, fire, flooding, or environmental exposure beyond the product's specifications.",
+          "Lost or stolen products.",
+          "Incorrect product selection by the customer when accurate product information was provided.",
+          "Customized or special-order products that conform to the agreed specifications.",
+        ),
+        p("These conditions do not exclude remedies for defective, misrepresented, or incorrectly supplied products."),
+      ],
+    },
+    {
+      heading: "Hardware Warranty",
+      blocks: [
+        list(
+          "GPS Devices: One (1) year.",
+          "Add-ons and Accessories: One (1) year, unless otherwise specified.",
+          "Professional Installation Workmanship: Ninety (90) days from the installation date.",
+        ),
+        p("Hardware defects reported during the applicable warranty period will be evaluated in accordance with the TrackPro Warranty Policy and applicable Philippine laws."),
+      ],
+    },
+    {
+      heading: "Installation and Service Fees",
+      blocks: [
+        p("Installation, mobilization, home service, and other service fees are generally non-refundable once the agreed services have been properly completed."),
+        p("However, customers may be entitled to corrective services, partial refunds, or full refunds where services were not performed, were improperly performed, or failed to comply with the agreed service requirements."),
+        p("Customers should contact TrackPro before removing or disconnecting installed equipment."),
+      ],
+    },
+    {
+      heading: "Subscription and Digital Services",
+      blocks: [
+        p("Subscription and digital services include:"),
+        list(
+          "GPS Tracking Platform Subscription",
+          "Platform License and Account Activation",
+          "SIM Card Activation and Connectivity",
+          "Mobile Data Allocation",
+          "Video Bandwidth Packages",
+          "Additional Digital Services",
+        ),
+        p("Fees for services that have already been properly activated, delivered, or consumed are generally non-refundable."),
+        p("Refund requests may be considered under the following circumstances:"),
+        list(
+          "Duplicate payments.",
+          "Incorrect billing or overpayment.",
+          "Payment for services that were not activated or delivered.",
+          "Unauthorized transactions, subject to verification.",
+          "Failure to provide the contracted service.",
+          "Other circumstances required by applicable laws.",
+        ),
+        p("Unused prepaid services and early subscription termination requests will be evaluated according to the applicable subscription terms or signed Service Agreement, subject to statutory consumer rights."),
+      ],
+    },
+    {
+      heading: "Order Cancellation",
+      blocks: [
+        p("Customers may request cancellation before an order has been shipped, installed, activated, or otherwise fulfilled."),
+        p("Orders that have already been processed, shipped, customized, or activated will be evaluated based on their fulfillment status, applicable agreements, and consumer protection laws."),
+        p("Any applicable and legally permissible cancellation charges must be disclosed to the customer."),
+      ],
+    },
+    {
+      heading: "Return and Refund Procedure",
+      blocks: [
+        h3("Step 1 — Submit a Request"),
+        p("Contact TrackPro GPS Tracking Solutions through its official customer support channels and provide the required purchase and product information."),
+        h3("Step 2 — Initial Assessment"),
+        p("TrackPro will review the request and may provide troubleshooting instructions or request additional information."),
+        h3("Step 3 — Return Authorization"),
+        p("If a physical inspection is necessary, TrackPro will provide instructions for returning the product or arranging an authorized technical inspection."),
+        h3("Step 4 — Product Inspection"),
+        p("The returned product will be inspected to determine the reported issue, warranty eligibility, and appropriate resolution."),
+        h3("Step 5 — Resolution"),
+        p("Depending on the circumstances and applicable consumer rights, TrackPro may provide:"),
+        list(
+          "Product repair.",
+          "Product replacement.",
+          "Full refund.",
+          "Partial refund.",
+          "Corrective installation or service.",
+          "Account or billing adjustment.",
+        ),
+      ],
+    },
+    {
+      heading: "Refund Processing Period",
+      blocks: [
+        p("TrackPro aims to acknowledge return and refund requests within one (1) to three (3) business days."),
+        p("Approved refunds will generally be initiated within seven (7) to fourteen (14) business days following approval, or sooner where required by applicable law."),
+        p("Additional processing time may apply depending on the customer's bank, payment gateway, or payment service provider."),
+        p("Refunds will normally be issued through the original payment method or another mutually agreed payment method."),
+      ],
+    },
+    {
+      heading: "Return Shipping and Transportation Costs",
+      blocks: [
+        p("TrackPro will cover reasonable return shipping or transportation costs for verified defective, damaged, or incorrectly supplied products for which TrackPro is responsible."),
+        p("For other approved returns, transportation costs will be determined according to the circumstances and communicated to the customer before the return is processed."),
+      ],
+    },
+    {
+      heading: "Business and Enterprise Customers",
+      blocks: [
+        p("Bulk orders, fleet installations, customized solutions, and enterprise subscriptions may be subject to additional return, cancellation, and refund conditions stated in the approved quotation, purchase order, or signed Service Agreement."),
+        p("Such conditions shall not override mandatory rights provided under applicable Philippine laws."),
+      ],
+    },
+    {
+      heading: "Consumer Protection",
+      blocks: [
+        p("This policy shall be interpreted in accordance with applicable Philippine laws, including the Consumer Act of the Philippines (Republic Act No. 7394), the Internet Transactions Act of 2023 (Republic Act No. 11967), and their applicable implementing rules and regulations."),
+        p("Nothing in this policy shall restrict or waive the customer's statutory consumer rights."),
+      ],
+    },
+    {
+      heading: "Contact Information",
+      blocks: [
+        h3("TrackPro GPS Tracking Solutions"),
+        p("Address: Brgy. New Ilo-Ilo, Tantangan, South Cotabato 9510, Philippines"),
+        p("Contact Number: 0935-695-8211 / 0960-864-9141"),
+        p("Email: trackproph@gmail.com"),
+        { type: "p", text: "Website: ", link: { label: "www.trackprotracking.com", href: "http://www.trackprotracking.com/" } },
+        p("Business Hours: Monday to Saturday, 8:00 AM – 6:00 PM"),
+        p("For return, replacement, and refund requests, please contact our official customer support channels."),
+      ],
+    },
+  ],
+};
+
+export const legalDocs = [
+  privacyPolicy,
+  termsOfService,
+  warrantyPolicy,
+  returnAndRefundPolicy,
+  serviceAgreement,
+] as const;
 
 export const faqs: readonly { q: string; a: readonly LegalBlock[] }[] = [
   {

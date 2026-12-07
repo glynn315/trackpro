@@ -5,8 +5,7 @@ import { createPortal } from "react-dom";
 import { ButtonLink, Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { siteConfig } from "@/lib/site";
-
-const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "";
+import { submitInquiry } from "@/lib/inquiry";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -33,12 +32,11 @@ export function ContactInquiryButton({
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open) {
-      setStatus("idle");
-      setErrorMessage("");
-    }
-  }, [open]);
+  function openInquiry() {
+    setStatus("idle");
+    setErrorMessage("");
+    setOpen(true);
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -48,39 +46,13 @@ export function ContactInquiryButton({
     const form = e.currentTarget;
     const data = new FormData(form);
 
-    if (!WEB3FORMS_KEY) {
-      const subject = encodeURIComponent("New inquiry from TrackPro website");
-      const body = encodeURIComponent(
-        [...data.entries()]
-          .filter(([k]) => !k.startsWith("_") && k !== "access_key" && k !== "botcheck")
-          .map(([k, v]) => `${k}: ${v}`)
-          .join("\n")
-      );
-      window.location.href = `mailto:${siteConfig.contact.email}?subject=${subject}&body=${body}`;
-      setStatus("idle");
-      return;
-    }
-
-    data.append("access_key", WEB3FORMS_KEY);
-    data.append("subject", "New inquiry from TrackPro website");
-    data.append("from_name", "TrackPro Website");
-
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: data,
-      });
-      const json = await res.json();
-      if (json.success) {
-        setStatus("success");
-        form.reset();
-      } else {
-        setStatus("error");
-        setErrorMessage(json.message || "Something went wrong. Please try again.");
-      }
-    } catch {
+    const result = await submitInquiry(data, "New inquiry from TrackPro website");
+    if (result.ok) {
+      setStatus("success");
+      form.reset();
+    } else {
       setStatus("error");
-      setErrorMessage("Network error. Please try Messenger or call us instead.");
+      setErrorMessage(result.message);
     }
   }
 
@@ -90,7 +62,7 @@ export function ContactInquiryButton({
         type="button"
         variant="primary"
         size="lg"
-        onClick={() => setOpen(true)}
+        onClick={openInquiry}
       >
         {label} <Icon name="arrow" className="h-4 w-4" />
       </Button>

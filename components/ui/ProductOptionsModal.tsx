@@ -5,11 +5,14 @@ import { createPortal } from "react-dom";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/Button";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { ProductIcon } from "@/components/ui/ProductIcon";
 import { formatPrice } from "@/lib/site";
 import {
   periodWord,
+  plansForPeriod,
   priceSelection,
   productChoices,
+  promotedPrice,
   type CartOptions,
 } from "@/lib/cart-options";
 import type { CatalogProduct } from "@/lib/products";
@@ -34,23 +37,43 @@ export function ProductOptionsModal({
 }) {
   const { store, addItem, openDrawer } = useCart();
   const choices = useMemo(() => productChoices(product, store), [product, store]);
-  const popular = choices.plans.find((p) => p.is_popular) ?? null;
+  const hasMonthly = choices.plans.some((p) => p.billing_period === "monthly");
+  const initialPeriod = hasMonthly ? "monthly" : "yearly";
   // Pictures on hardware options show large, above the name (like a product variant picker).
   const hardwareHasImages = choices.hardware.some((h) => h.image_url);
 
-  const [options, setOptions] = useState<CartOptions>(() => ({
-    hardware: choices.hardware[0]?.name,
-    addOns: [],
-    plan: popular?.slug,
-  }));
+  const [options, setOptions] = useState<CartOptions>(() => {
+    const plans = plansForPeriod(choices.plans, initialPeriod);
+    return {
+      hardware: choices.hardware[0]?.name,
+      addOns: [],
+      plan: plans.find((plan) => plan.is_popular)?.slug ?? (plans.length === 1 ? plans[0].slug : undefined),
+      billingPeriod: initialPeriod,
+    };
+  });
   const [qty, setQty] = useState(1);
   const [tried, setTried] = useState(false);
   // An add-on that offers installation was ticked — ask whether to include it before it goes in.
   const [askInstall, setAskInstall] = useState<StoreAddOn | null>(null);
 
   const picked = priceSelection(product, options, store);
+  const visiblePlans = plansForPeriod(choices.plans, options.billingPeriod);
+  const bandwidthByCategory = new Map<string, typeof choices.bandwidth>();
+  for (const pkg of choices.bandwidth) {
+    const category = pkg.category || "";
+    bandwidthByCategory.set(category, [...(bandwidthByCategory.get(category) ?? []), pkg]);
+  }
   const maxQty = product.stock ?? 100;
-  const dueToday = (picked.unitPrice + picked.planUnit) * qty;
+  const dueToday = (picked.unitPrice + picked.planUnit + picked.addOnSubscriptionUnit) * qty;
+
+  function changePeriod(billingPeriod: NonNullable<CartOptions["billingPeriod"]>) {
+    const plans = plansForPeriod(choices.plans, billingPeriod);
+    setOptions((current) => {
+      const plan = plans.find((entry) => entry.slug === current.plan)
+        ?? (plans.length === 1 ? plans[0] : undefined);
+      return { ...current, billingPeriod, plan: plan?.slug };
+    });
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -127,7 +150,7 @@ export function ProductOptionsModal({
               <img src={product.media[0].url} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-soft object-cover" />
             ) : (
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
-                <Icon name={product.icon as IconName} className="h-7 w-7" />
+                <ProductIcon product={product} className="h-7 w-7" />
               </span>
             )}
             <div className="min-w-0">
@@ -151,25 +174,25 @@ export function ProductOptionsModal({
         <div className="flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
           {choices.hardware.length > 0 && (
             <Section title="Hardware" required error={tried && picked.missing.includes("hardware") ? "Choose a hardware option." : ""}>
-              <div className="grid gap-2 sm:grid-cols-3">
+              <fieldset aria-label="Hardware option" className="grid gap-2 sm:grid-cols-3">
                 {choices.hardware.map((h) => (
                   <Choice
                     key={h.name}
                     selected={options.hardware === h.name}
                     onClick={() => setOptions((o) => ({ ...o, hardware: h.name }))}
                     title={h.name}
-                    price={formatPrice(h.price)}
+                    price={formatPrice(promotedPrice(h.price, product.promoPercent))}
                     image={h.image_url ?? undefined}
                     stacked={hardwareHasImages}
-                    radio
+                    radio="hardware"
                   />
                 ))}
-              </div>
+              </fieldset>
             </Section>
           )}
 
           {choices.addOns.length > 0 && (
-            <Section title="Add-ons" hint="Optional · one-time">
+            <Section title="Add-ons" hint="Optional">
               <div className="grid gap-2 sm:grid-cols-2">
                 {choices.addOns.map((a) => {
                   const chosen = picked.addOns.find((p) => p.slug === a.slug);
@@ -179,7 +202,10 @@ export function ProductOptionsModal({
                       selected={Boolean(chosen)}
                       onClick={() => toggleAddOn(a)}
                       title={a.name}
-                      subtitle={chosen ? (chosen.withInstallation ? "With installation" : "Without installation") : a.subtitle}
+                      subtitle={[
+                        chosen ? (chosen.withInstallation ? "With installation" : "Without installation") : a.subtitle,
+                        a.monthlySubscriptionPrice ? formatPrice(a.monthlySubscriptionPrice) + "/mo subscription" : null,
+                      ].filter(Boolean).join(" · ")}
                       price={
                         chosen
                           ? `+${formatPrice(chosen.total)}`
@@ -203,8 +229,18 @@ export function ProductOptionsModal({
 
           {choices.plans.length > 0 && (
             <Section title="Platform Subscription" required error={tried && picked.missing.includes("plan") ? "Choose a platform subscription." : ""}>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {choices.plans.map((p) => (
+              {hasMonthly && (
+                <fieldset aria-label="Billing period" className="mb-3 flex gap-2">
+                  {(["monthly", "yearly"] as const).map((period) => (
+                    <label key={period} className="cursor-pointer rounded-lg border border-line px-3 py-2 text-sm font-semibold text-ink has-checked:border-brand has-checked:bg-brand/5">
+                      <input type="radio" name="billing_period" checked={options.billingPeriod === period} onChange={() => changePeriod(period)} className="mr-2 accent-brand" />
+                      {period === "monthly" ? "Monthly" : "Yearly"}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <fieldset aria-label="Platform plan" className="grid gap-2 sm:grid-cols-2">
+                {visiblePlans.map((p) => (
                   <Choice
                     key={p.slug}
                     selected={options.plan === p.slug}
@@ -212,11 +248,13 @@ export function ProductOptionsModal({
                     title={p.name}
                     subtitle={p.fleet_size ?? p.description}
                     price={`${formatPrice(p.price)}/${p.billing_period === "yearly" ? "yr" : "mo"}`}
-                    badge={p.is_popular ? "Popular" : undefined}
-                    radio
+                    badge={p.billing_period === "yearly" && p.yearly_discount
+                      ? "Save " + p.yearly_discount + "%"
+                      : p.is_popular ? "Popular" : undefined}
+                    radio="platform_plan"
                   />
                 ))}
-              </div>
+              </fieldset>
               <p className="mt-2 text-[11px] text-muted">
                 Per device. The first {picked.plan ? periodWord(picked.months) : "period"} is paid now; it then renews
                 automatically and is billed to your account.
@@ -229,26 +267,35 @@ export function ProductOptionsModal({
               {!picked.plan ? (
                 <p className="rounded-lg bg-soft px-3 py-2 text-xs text-muted">Choose a platform subscription first.</p>
               ) : (
-                <div className="grid gap-2 sm:grid-cols-3">
+                <fieldset aria-label="Video bandwidth package" className="space-y-3">
                   <Choice
                     selected={!options.bandwidth}
                     onClick={() => setOptions((o) => ({ ...o, bandwidth: undefined }))}
                     title="No video bandwidth"
                     price={formatPrice(0)}
-                    radio
+                    radio="video_bandwidth"
                   />
-                  {choices.bandwidth.map((b) => (
-                    <Choice
-                      key={b.slug}
-                      selected={options.bandwidth === b.slug}
-                      onClick={() => setOptions((o) => ({ ...o, bandwidth: b.slug }))}
-                      title={b.name}
-                      subtitle={b.description}
-                      price={`+${formatPrice(b.price)}/mo`}
-                      radio
-                    />
+                  {[...bandwidthByCategory].map(([category, packages]) => (
+                    <div key={category}>
+                      {(category || bandwidthByCategory.size > 1) && (
+                        <h4 className="mb-2 text-xs font-semibold text-muted">{category || "Other packages"}</h4>
+                      )}
+                      <div className="grid gap-2 sm:grid-cols-3">
+                        {packages.map((b) => (
+                          <Choice
+                            key={b.slug}
+                            selected={options.bandwidth === b.slug}
+                            onClick={() => setOptions((o) => ({ ...o, bandwidth: b.slug }))}
+                            title={b.name}
+                            subtitle={b.description}
+                            price={"+" + formatPrice(b.price) + "/mo"}
+                            radio="video_bandwidth"
+                          />
+                        ))}
+                      </div>
+                    </div>
                   ))}
-                </div>
+                </fieldset>
               )}
             </Section>
           )}
@@ -260,7 +307,7 @@ export function ProductOptionsModal({
               <Stepper qty={qty} max={maxQty} onChange={setQty} />
             </div>
             <dl className="space-y-1.5 text-sm">
-              <Row label={picked.hardware ? `Hardware — ${picked.hardware.name}` : "Hardware"} value={picked.hardware?.price ?? product.price} qty={qty} />
+              <Row label={picked.hardware ? `Hardware — ${picked.hardware.name}` : "Hardware"} value={picked.hardwarePrice} qty={qty} />
               {picked.addOns.map((a) => (
                 <Row
                   key={a.slug}
@@ -279,6 +326,9 @@ export function ProductOptionsModal({
                   qty={qty}
                 />
               )}
+              {picked.addOns.filter((addOn) => addOn.monthlySubscriptionPrice).map((addOn) => (
+                <Row key={addOn.slug} label={addOn.name + " subscription (first month)"} value={addOn.monthlySubscriptionPrice ?? 0} qty={qty} />
+              ))}
             </dl>
             <div className="mt-3 flex items-baseline justify-between border-t border-line pt-3">
               <span className="text-sm font-semibold uppercase tracking-wider text-muted">Due today</span>
@@ -288,6 +338,11 @@ export function ProductOptionsModal({
               <p className="mt-1 text-right text-[11px] text-muted">
                 Then {formatPrice(picked.planUnit * qty)} per {periodWord(picked.months)} for the subscription
                 {picked.bandwidth ? " and video bandwidth" : ""}.
+              </p>
+            )}
+            {picked.addOnSubscriptionUnit > 0 && (
+              <p className="mt-1 text-right text-[11px] text-muted">
+                Add-on subscriptions renew separately at {formatPrice(picked.addOnSubscriptionUnit * qty)} per month.
               </p>
             )}
           </section>
@@ -422,7 +477,7 @@ function Choice({
   image,
   icon,
   badge,
-  radio = false,
+  radio,
   stacked = false,
 }: {
   selected: boolean;
@@ -433,21 +488,18 @@ function Choice({
   image?: string;
   icon?: IconName;
   badge?: string;
-  radio?: boolean;
+  radio?: string;
   /** Large picture above the text instead of a small thumbnail beside it. */
   stacked?: boolean;
 }) {
   if (stacked) {
     return (
-      <button
-        type="button"
-        role={radio ? "radio" : "checkbox"}
-        aria-checked={selected}
-        onClick={onClick}
-        className={`relative flex w-full flex-col overflow-hidden rounded-xl border text-left transition-colors ${
+      <label
+        className={`relative flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border text-left transition-colors focus-within:outline-2 focus-within:outline-brand ${
           selected ? "border-brand bg-brand/5 ring-1 ring-brand" : "border-line bg-white hover:border-brand/40"
         }`}
       >
+        <input type={radio ? "radio" : "checkbox"} name={radio} checked={selected} onChange={onClick} className="sr-only" />
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" className="aspect-[4/3] w-full bg-soft object-contain p-2" />
@@ -471,20 +523,17 @@ function Choice({
             {selected && <Icon name="check" className="h-3 w-3" />}
           </span>
         </span>
-      </button>
+      </label>
     );
   }
 
   return (
-    <button
-      type="button"
-      role={radio ? "radio" : "checkbox"}
-      aria-checked={selected}
-      onClick={onClick}
-      className={`relative flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
+    <label
+      className={`relative flex w-full cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition-colors focus-within:outline-2 focus-within:outline-brand ${
         selected ? "border-brand bg-brand/5 ring-1 ring-brand" : "border-line bg-white hover:border-brand/40"
       }`}
     >
+      <input type={radio ? "radio" : "checkbox"} name={radio} checked={selected} onChange={onClick} className="sr-only" />
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-soft object-cover" />
@@ -497,7 +546,7 @@ function Choice({
       )}
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] font-semibold leading-snug text-ink">{title}</span>
-        {subtitle && <span className="mt-0.5 block truncate text-[11px] text-muted">{subtitle}</span>}
+        {subtitle && <span className="mt-0.5 block text-[11px] text-muted">{subtitle}</span>}
         <span className="mt-0.5 block text-xs font-bold text-brand">{price}</span>
       </span>
       <span
@@ -513,7 +562,7 @@ function Choice({
           {badge}
         </span>
       )}
-    </button>
+    </label>
   );
 }
 

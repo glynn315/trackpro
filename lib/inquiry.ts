@@ -1,32 +1,27 @@
-import { siteConfig } from "@/lib/site";
+import { API_BASE } from "@/lib/api-base";
 
 const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "";
 
-export type InquiryResult = { ok: true } | { ok: false; message: string } | { ok: "mailto" };
+export type InquiryResult = { ok: true } | { ok: false; message: string };
 
-/**
- * Sends a website form through Web3Forms. Without a key configured, falls back
- * to opening the visitor's mail client with the fields pre-filled.
- */
 export async function submitInquiry(data: FormData, subject: string): Promise<InquiryResult> {
-  if (!WEB3FORMS_KEY) {
-    const body = [...data.entries()]
-      .filter(([k]) => !k.startsWith("_") && k !== "access_key" && k !== "botcheck")
-      .map(([k, v]) => `${k}: ${v}`)
-      .join("\n");
-    window.location.href = `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    return { ok: "mailto" };
+  data.set("subject", subject);
+  if (WEB3FORMS_KEY) {
+    data.set("access_key", WEB3FORMS_KEY);
+    data.set("from_name", "TrackPro Website");
   }
 
-  data.append("access_key", WEB3FORMS_KEY);
-  data.append("subject", subject);
-  data.append("from_name", "TrackPro Website");
-
   try {
-    const res = await fetch("https://api.web3forms.com/submit", { method: "POST", body: data });
-    const json = await res.json();
-    return json.success ? { ok: true } : { ok: false, message: json.message || "Something went wrong. Please try again." };
+    const res = await fetch(WEB3FORMS_KEY ? "https://api.web3forms.com/submit" : API_BASE + "/api/inquiries", {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: data,
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json.success) return { ok: true };
+    const fieldError = json.errors && Object.values(json.errors).flat()[0];
+    return { ok: false, message: fieldError || json.message || "Could not send your message. Please try again." };
   } catch {
-    return { ok: false, message: "Network error." };
+    return { ok: false, message: "Could not connect. Please try again or contact TrackPro directly." };
   }
 }

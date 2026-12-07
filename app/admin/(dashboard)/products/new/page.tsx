@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { MediaField } from "@/components/admin/MediaField";
+import { ProductIconField } from "@/components/admin/ProductIconField";
 import { CartOptionsField } from "@/components/admin/CartOptionsField";
 import { adminGet } from "@/lib/admin/api";
 import type { AdminAddOn, AdminBandwidthPackage } from "@/lib/admin/types";
@@ -49,7 +50,8 @@ export default async function NewProductPage({ searchParams }: { searchParams: P
             <Field name="price" label="Price (₱)" type="number" defaultValue="0" required />
             <Field name="subscription" label="Subscription (₱/mo)" type="number" defaultValue="0" required />
             <Field name="stock" label="Stock" type="number" defaultValue="0" required />
-            <Field name="icon" label="Icon (optional)" placeholder="map / shield / signal / geo / chart / power" />
+            <Field name="promo_percent" label="Hardware promo (%)" type="number" defaultValue="0" max={100} required />
+            <ProductIconField />
             <Field className="sm:col-span-2" name="tagline" label="Tagline" placeholder="Powerful 4G real-time vehicle tracker…" required />
 
             <div className="sm:col-span-2">
@@ -76,6 +78,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: P
               <CartOptionsField
                 initial={{
                   hardware_options: [],
+                  use_default_hardware_options: true,
                   add_on_slugs: addOns.filter((a) => a.is_active).map((a) => a.slug),
                   offers_bandwidth: true,
                   bandwidth_options: [],
@@ -125,6 +128,7 @@ function Field({
   placeholder,
   defaultValue,
   required,
+  max,
   mono,
   className = "",
 }: {
@@ -134,6 +138,7 @@ function Field({
   placeholder?: string;
   defaultValue?: string;
   required?: boolean;
+  max?: number;
   mono?: boolean;
   className?: string;
 }) {
@@ -144,6 +149,7 @@ function Field({
         name={name}
         type={type}
         min={type === "number" ? 0 : undefined}
+        max={max}
         placeholder={placeholder}
         defaultValue={defaultValue}
         required={required}

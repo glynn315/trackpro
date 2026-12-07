@@ -32,10 +32,10 @@ function refresh() {
   revalidatePath("/products");
 }
 
-export type BandwidthPackageInput = { slug?: string; name: string; description: string; price: number; is_active: boolean };
+export type BandwidthPackageInput = { slug?: string; name: string; category?: string; description: string; price: number; is_active: boolean };
 
 /** Replace the video bandwidth package list (offered in the add-to-cart options). */
-export async function saveBandwidthPackages(packages: BandwidthPackageInput[]): Promise<{ ok: boolean; message?: string }> {
+export async function saveBandwidthPackages(packages: BandwidthPackageInput[]): Promise<{ ok: true; packages: BandwidthPackageInput[] } | { ok: false; message: string }> {
   const res = await adminApi("/api/admin/bandwidth-packages", { method: "PUT", json: { packages } });
   guard(res.status);
   if (!res.ok) {
@@ -45,7 +45,8 @@ export async function saveBandwidthPackages(packages: BandwidthPackageInput[]): 
   }
   revalidatePath("/admin/add-ons");
   revalidatePath("/", "layout");
-  return { ok: true };
+  const { data } = await res.json() as { data: BandwidthPackageInput[] };
+  return { ok: true, packages: data };
 }
 
 export async function saveAddOn(formData: FormData) {
@@ -59,6 +60,7 @@ export async function saveAddOn(formData: FormData) {
     price: toInt(formData.get("price")),
     // Blank / 0 = installation isn't offered for this add-on.
     installation_price: toInt(formData.get("installation_price")) || null,
+    monthly_subscription_price: toInt(formData.get("monthly_subscription_price")) || null,
     icon: str(formData.get("icon")) || null,
     description: str(formData.get("description")) || null,
     features: lines(formData.get("features")),

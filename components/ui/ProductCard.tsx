@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/Button";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { MediaGallery } from "@/components/ui/MediaGallery";
+import { ProductIcon } from "@/components/ui/ProductIcon";
 import { ProductOptionsModal } from "@/components/ui/ProductOptionsModal";
 import { hasChoices, productChoices, startingPrice } from "@/lib/cart-options";
 import { formatPrice, productDetails } from "@/lib/site";
@@ -72,7 +73,7 @@ export function ProductCard({ product, plans }: { product: CatalogProduct; plans
       {/* Header — icon + badges */}
       <div className="mb-4 flex items-start justify-between gap-3">
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-linear-to-br from-brand-light via-brand to-brand-dark text-white transition-transform duration-300 group-hover:scale-110">
-          <Icon name={product.icon as IconName} className="h-6 w-6" />
+          <ProductIcon product={product} className="h-6 w-6" />
         </span>
         <div className="flex flex-col items-end gap-1.5">
           {outOfStock ? (
@@ -103,6 +104,9 @@ export function ProductCard({ product, plans }: { product: CatalogProduct; plans
       <h3 className="text-base font-bold uppercase leading-snug tracking-tight text-ink sm:text-lg">{product.name}</h3>
       <p className="mt-0.5 text-xs font-medium italic text-muted">{product.model}</p>
       <p className="mt-2 text-[13px] leading-relaxed text-muted">{product.tagline}</p>
+      {product.unitsSold !== undefined && (
+        <p className="mt-2 text-xs text-muted">{product.unitsSold.toLocaleString("en-PH")} sold</p>
+      )}
 
       <div className="mt-4 flex-1 space-y-4">
         <CardList title="Key Features" items={product.highlights} />
@@ -144,6 +148,12 @@ export function ProductCard({ product, plans }: { product: CatalogProduct; plans
           {product.hardwareOptions.length > 1 && <span className="mr-1 text-xs font-semibold text-muted">From</span>}
           {formatPrice(fromPrice)}
         </span>
+        {startingPrice(product, false) > fromPrice && (
+          <span className="text-xs text-muted">
+            <s>{formatPrice(startingPrice(product, false))}</s>
+            <span className="ml-1 font-semibold text-brand">{product.promoPercent}% off</span>
+          </span>
+        )}
         {range ? (
           <span className="text-xs text-muted">
             + {range.min === range.max ? formatPrice(range.min) : `${formatPrice(range.min)}–${formatPrice(range.max)}`}{rangeSuffix}

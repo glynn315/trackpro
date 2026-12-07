@@ -1,9 +1,7 @@
 import type { ReactElement } from "react";
 
 /**
- * Every icon this component can render. Exported as a runtime value so
- * admin-managed products (whose `icon` is free text) can be validated
- * against it — see `normalizeIcon` in `lib/products.ts`.
+ * Built-in icons available to the storefront and admin.
  */
 export const iconNames = [
   "map",

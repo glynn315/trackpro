@@ -100,6 +100,7 @@ export function ProductsList({ items }: { items: AdminProduct[] }) {
               <th className="px-5 py-3">Price</th>
               <th className="px-5 py-3">Sub/mo</th>
               <th className="px-5 py-3">Stock</th>
+              <th className="px-5 py-3">Units sold</th>
               <th className="px-5 py-3">Status</th>
               <th className="px-5 py-3 text-right">Actions</th>
             </tr>
@@ -118,6 +119,7 @@ export function ProductsList({ items }: { items: AdminProduct[] }) {
                 <td className="px-5 py-3 font-bold">{peso(p.price)}</td>
                 <td className="px-5 py-3 text-gray-700">{p.subscription > 0 ? peso(p.subscription) : "—"}</td>
                 <td className="px-5 py-3"><Stepper p={p} /></td>
+                <td className="px-5 py-3">{(p.units_sold ?? 0).toLocaleString("en-PH")}</td>
                 <td className="px-5 py-3"><StatusPills p={p} /></td>
                 <td className="px-5 py-3 text-right">
                   <div className="flex justify-end gap-2">
@@ -154,6 +156,7 @@ export function ProductsList({ items }: { items: AdminProduct[] }) {
                 <div className="mt-1"><StatusPills p={p} /></div>
               </div>
               <div className="text-right">
+                <p className="mb-1 text-xs text-gray-600">{(p.units_sold ?? 0).toLocaleString("en-PH")} sold</p>
                 <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Stock</p>
                 <Stepper p={p} />
               </div>

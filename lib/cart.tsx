@@ -38,7 +38,7 @@ export type CartLine = CartItem & {
   picked: PricedSelection;
   /** Hardware + add-ons for the line (one-time). */
   lineTotal: number;
-  /** First plan period (plan + bandwidth) for the line, paid at checkout. */
+  /** First period of platform, bandwidth and add-on subscriptions paid at checkout. */
   planTotal: number;
   /** Legacy built-in monthly fee — only for products ordered without a chosen plan. */
   subscriptionTotal: number;
@@ -50,7 +50,7 @@ type CartContextValue = {
   itemCount: number;
   /** Hardware + add-ons. */
   subtotal: number;
-  /** First period of every chosen plan (+ bandwidth). */
+  /** Combined first periods of the subscriptions in the cart. */
   planTotal: number;
   /** Due at checkout: subtotal + planTotal. */
   total: number;
@@ -182,7 +182,7 @@ export function CartProvider({
             product,
             picked,
             lineTotal: picked.unitPrice * it.qty,
-            planTotal: picked.planUnit * it.qty,
+            planTotal: (picked.planUnit + picked.addOnSubscriptionUnit) * it.qty,
             subscriptionTotal: picked.plan ? 0 : product.subscription * it.qty,
           };
         })

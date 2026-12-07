@@ -11,6 +11,7 @@ export type StoreAddOn = {
   price: number;
   /** One-time fee to have it installed; 0 = installation not offered. */
   installationPrice: number;
+  monthlySubscriptionPrice?: number;
   icon: IconName;
   description: string;
   features: readonly string[];
@@ -25,6 +26,7 @@ type ApiAddOn = {
   subtitle: string | null;
   price: number;
   installation_price?: number | null;
+  monthly_subscription_price?: number | null;
   icon: string | null;
   description: string | null;
   features: string[] | null;
@@ -59,6 +61,7 @@ export async function getAddOns(): Promise<StoreAddOn[]> {
     subtitle: a.subtitle ?? "",
     price: a.price,
     installationPrice: Math.max(0, a.installation_price ?? 0),
+    monthlySubscriptionPrice: a.monthly_subscription_price ?? 0,
     icon: toIcon(a.icon),
     description: a.description ?? "",
     features: a.features ?? [],

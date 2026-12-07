@@ -17,6 +17,7 @@ export type CartOptions = {
   installation?: string[];
   bandwidth?: string;
   plan?: string;
+  billingPeriod?: StorePlan["billing_period"];
 };
 
 /** A chosen add-on, with or without its installation. */
@@ -45,8 +46,7 @@ export type ProductChoices = {
 export function productChoices(product: CatalogProduct, store: StoreOptions): ProductChoices {
   const offered = product.addOnSlugs;
   return {
-    // No options set up: one "Device" choice at the product price, so the section still shows.
-    hardware: product.hardwareOptions.length ? product.hardwareOptions : [{ name: "Device", price: product.price }],
+    hardware: product.hardwareOptions,
     addOns: offered === null ? store.addOns : store.addOns.filter((a) => offered.includes(a.slug)),
     plans: product.requiresPlan ? store.plans : [],
     // Bandwidth is billed with the plan, so it needs one.
@@ -56,9 +56,7 @@ export function productChoices(product: CatalogProduct, store: StoreOptions): Pr
 
 /** True when adding the product should open the options popup. */
 export function hasChoices(c: ProductChoices): boolean {
-  // The fallback "Device" choice alone is not a reason to open the popup.
-  const realHardware = c.hardware.length > 1 || c.hardware[0]?.name !== "Device";
-  return realHardware || c.addOns.length > 0 || c.bandwidth.length > 0 || c.plans.length > 0;
+  return c.hardware.length > 0 || c.addOns.length > 0 || c.bandwidth.length > 0 || c.plans.length > 0;
 }
 
 export type PricedSelection = {
@@ -72,6 +70,8 @@ export type PricedSelection = {
   months: number;
   /** Plan + bandwidth for one period, per unit — paid now, then on every renewal. */
   planUnit: number;
+  addOnSubscriptionUnit: number;
+  hardwarePrice: number;
   /** Required sections still to choose. */
   missing: ("hardware" | "plan")[];
 };
@@ -80,7 +80,8 @@ export function priceSelection(product: CatalogProduct, options: CartOptions, st
   const c = productChoices(product, store);
   const missing: PricedSelection["missing"] = [];
 
-  const hardware = c.hardware.find((h) => h.name === options.hardware) ?? null;
+  const hardware = c.hardware.find((h) => h.name === options.hardware)
+    ?? (!options.hardware && c.hardware.length === 1 ? c.hardware[0] : null);
   if (c.hardware.length > 0 && !hardware) missing.push("hardware");
 
   const addOns: PickedAddOn[] = c.addOns
@@ -91,20 +92,23 @@ export function priceSelection(product: CatalogProduct, options: CartOptions, st
       return { ...a, withInstallation, total: a.price + (withInstallation ? a.installationPrice : 0) };
     });
 
-  const plan = c.plans.find((p) => p.slug === options.plan) ?? null;
+  const plan = plansForPeriod(c.plans, options.billingPeriod).find((p) => p.slug === options.plan) ?? null;
   if (c.plans.length > 0 && !plan) missing.push("plan");
 
   const bandwidth = plan ? c.bandwidth.find((b) => b.slug === options.bandwidth) ?? null : null;
   const months = plan?.billing_period === "yearly" ? 12 : 1;
+  const hardwarePrice = promotedPrice(hardware?.price ?? product.price, product.promoPercent);
 
   return {
     hardware,
     addOns,
     plan,
     bandwidth,
-    unitPrice: (hardware?.price ?? product.price) + addOns.reduce((sum, a) => sum + a.total, 0),
+    unitPrice: hardwarePrice + addOns.reduce((sum, a) => sum + a.total, 0),
+    hardwarePrice,
     months,
     planUnit: plan ? plan.price + (bandwidth?.price ?? 0) * months : 0,
+    addOnSubscriptionUnit: addOns.reduce((sum, a) => sum + (a.monthlySubscriptionPrice ?? 0), 0),
     missing,
   };
 }
@@ -118,6 +122,7 @@ export function cleanOptions(o: CartOptions): CartOptions | undefined {
   const installation = o.installation?.filter((s) => out.addOns?.includes(s)) ?? [];
   if (installation.length) out.installation = [...installation].sort();
   if (o.plan) out.plan = o.plan;
+  if (o.plan && o.billingPeriod) out.billingPeriod = o.billingPeriod;
   if (o.plan && o.bandwidth) out.bandwidth = o.bandwidth;
   return Object.keys(out).length ? out : undefined;
 }
@@ -128,10 +133,25 @@ export function lineKey(productId: string, options?: CartOptions): string {
 }
 
 /** "from ₱x" price for a card — the cheapest hardware option, or the base price. */
-export function startingPrice(product: CatalogProduct): number {
-  return product.hardwareOptions.length
+export function startingPrice(product: CatalogProduct, applyPromo = true): number {
+  const regular = product.hardwareOptions.length
     ? Math.min(...product.hardwareOptions.map((h) => h.price))
     : product.price;
+  return applyPromo ? promotedPrice(regular, product.promoPercent) : regular;
+}
+
+export function promotedPrice(price: number, promoPercent = 0): number {
+  return Math.round(price * (100 - promoPercent) / 100);
+}
+
+export function plansForPeriod(plans: readonly StorePlan[], period?: StorePlan["billing_period"]): readonly StorePlan[] {
+  if (!period) return plans;
+  if (period === "monthly") return plans.filter((plan) => plan.billing_period === "monthly");
+  return plans.map((plan) => plan.billing_period === "yearly" ? { ...plan, yearly_discount: 0 } : {
+    ...plan,
+    billing_period: "yearly",
+    price: promotedPrice(plan.price * 12, plan.yearly_discount),
+  });
 }
 
 /** "month" / "year". */

@@ -10,6 +10,7 @@ export type AdminProduct = {
   model: string;
   category: string;
   icon: string | null;
+  icon_url?: string | null;
   price: number;
   subscription: number;
   tagline: string;
@@ -21,11 +22,14 @@ export type AdminProduct = {
   is_active: boolean;
   /** Add-to-cart choices (see CartOptionsField). */
   hardware_options: { name: string; price: number; image: string | null; image_url: string | null }[] | null;
+  use_default_hardware_options?: boolean;
+  promo_percent?: number;
+  units_sold?: number | null;
   add_on_slugs: string[] | null;
   /** null = not set: offered by default. */
   offers_bandwidth: boolean | null;
   /** This product's own video bandwidth packages — empty = the defaults. */
-  bandwidth_options: { slug: string; name: string; description: string; price: number }[] | null;
+  bandwidth_options: { slug: string; name: string; category?: string; description: string; price: number }[] | null;
   requires_plan: boolean;
 };
 
@@ -149,6 +153,7 @@ export type AdminSubscriptionPlan = {
   fleet_size: string | null;
   price: number;
   billing_period: "yearly" | "monthly";
+  yearly_discount?: number;
   features: string[] | null;
   recommended_for: string[] | null;
   comparison: { feature: string; value: boolean | string }[] | null;
@@ -328,7 +333,7 @@ export type AdminClientDetail = Omit<
 };
 
 /** A default video bandwidth package (Add-ons → Video Bandwidth). */
-export type AdminBandwidthPackage = { slug: string; name: string; description: string; price: number; is_active: boolean };
+export type AdminBandwidthPackage = { slug: string; name: string; category?: string; description: string; price: number; is_active: boolean };
 
 export type AdminAddOn = {
   id: number;
@@ -338,6 +343,7 @@ export type AdminAddOn = {
   price: number;
   /** One-time installation fee offered with the add-on; null / 0 = not offered. */
   installation_price: number | null;
+  monthly_subscription_price?: number | null;
   icon: string | null;
   description: string | null;
   features: string[] | null;

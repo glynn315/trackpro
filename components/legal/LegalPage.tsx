@@ -16,6 +16,11 @@ export function LegalBlocks({ blocks }: { blocks: readonly LegalBlock[] }) {
         b.type === "p" ? (
           <p key={i} className="leading-relaxed text-muted">
             {b.text}
+            {b.link && (
+              <a href={b.link.href} className="text-brand underline">
+                {b.link.label}
+              </a>
+            )}
           </p>
         ) : b.type === "h3" ? (
           <h3 key={i} className="pt-2 font-semibold italic text-ink">

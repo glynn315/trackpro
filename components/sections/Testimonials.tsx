@@ -1,8 +1,10 @@
 import { Section } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { testimonials } from "@/lib/site";
+import { getReviewPhotos } from "@/lib/review-photos";
 
-export function Testimonials() {
+export async function Testimonials() {
+  const photos = await getReviewPhotos();
   return (
     <Section
       id="testimonials"
@@ -14,7 +16,7 @@ export function Testimonials() {
       <div className="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {testimonials.map((t) => (
           <figure
-            key={t.author}
+            key={t.id}
             className="group relative flex flex-col rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_18px_44px_-14px_rgba(237,28,36,0.18)] sm:p-7"
           >
             {/* Top accent stripe */}
@@ -39,9 +41,14 @@ export function Testimonials() {
             </blockquote>
 
             <figcaption className="mt-5 flex items-center gap-3 border-t border-line pt-5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand/10 text-sm font-bold text-brand">
-                {t.author.charAt(0)}
-              </span>
+              {photos[t.id]?.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photos[t.id].image_url ?? ""} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+              ) : (
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand/10 text-sm font-bold text-brand">
+                  {t.author.charAt(0)}
+                </span>
+              )}
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-ink">{t.author}</p>
                 <p className="truncate text-xs text-muted">

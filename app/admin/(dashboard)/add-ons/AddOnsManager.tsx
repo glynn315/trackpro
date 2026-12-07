@@ -73,6 +73,9 @@ export function AddOnsManager({ addOns }: { addOns: AdminAddOn[] }) {
               </div>
               <div className="text-right">
                 <p className="text-xl font-extrabold text-gray-900">{peso(a.price)}</p>
+                {Boolean(a.monthly_subscription_price) && (
+                  <p className="text-xs text-gray-600">+ {peso(a.monthly_subscription_price ?? 0)}/mo subscription</p>
+                )}
                 <p className="text-[11px] font-semibold text-gray-500">
                   {a.installation_price ? `+ ${peso(a.installation_price)} installation` : "Installation at no extra charge"}
                 </p>
@@ -197,6 +200,19 @@ function AddOnForm({ addOn, onCancel }: { addOn: AdminAddOn | null; onCancel: ()
           Customers ticking this add-on in the cart are asked whether to include installation. This fee is added on
           top when they say yes; leave it blank to offer installation at no extra charge.
         </p>
+        <div>
+          <Label htmlFor="monthly_subscription_price">Separate monthly subscription (₱)</Label>
+          <input
+            id="monthly_subscription_price"
+            name="monthly_subscription_price"
+            type="number"
+            min={1}
+            defaultValue={addOn?.monthly_subscription_price ?? ""}
+            placeholder="Optional"
+            className={inputCls}
+          />
+          <p className="mt-1 text-xs text-gray-500">Use for Satellite Module or another add-on with its own monthly service fee.</p>
+        </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>

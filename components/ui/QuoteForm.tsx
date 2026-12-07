@@ -40,8 +40,6 @@ export function QuoteForm({
     if (result.ok === true) {
       setStatus("success");
       form.reset();
-    } else if (result.ok === "mailto") {
-      setStatus("idle");
     } else {
       setStatus("error");
       setError(result.message);

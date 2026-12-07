@@ -25,8 +25,11 @@ export function BandwidthManager({ initial }: { initial: BandwidthPackageInput[]
     setNotice(null);
     startTransition(async () => {
       const r = await saveBandwidthPackages(rows.filter((row) => row.name.trim()));
-      if (r.ok) setDirty(false);
-      setNotice({ ok: r.ok, text: r.ok ? "Bandwidth packages saved." : r.message ?? "Could not save." });
+      if (r.ok) {
+        setRows(r.packages);
+        setDirty(false);
+      }
+      setNotice({ ok: r.ok, text: r.ok ? "Bandwidth packages saved." : r.message });
     });
   }
 
@@ -57,10 +60,11 @@ export function BandwidthManager({ initial }: { initial: BandwidthPackageInput[]
         </p>
       )}
 
-      <div className="mt-4 space-y-2">
+      <fieldset disabled={pending} className="mt-4 space-y-2">
         {rows.length > 0 && (
-          <div className="hidden grid-cols-[1.2fr_1.5fr_8rem_6rem_2rem] gap-2 px-1 text-[11px] font-bold uppercase tracking-wider text-gray-500 sm:grid">
+          <div className="hidden grid-cols-[1.2fr_1fr_1.5fr_6rem_5rem_2rem] gap-2 px-1 text-[11px] font-bold uppercase tracking-wider text-gray-500 sm:grid">
             <span>Name</span>
+            <span>Category</span>
             <span>Description</span>
             <span>₱ / month</span>
             <span>Active</span>
@@ -68,8 +72,9 @@ export function BandwidthManager({ initial }: { initial: BandwidthPackageInput[]
           </div>
         )}
         {rows.map((row, i) => (
-          <div key={i} className="grid gap-2 rounded-lg border border-gray-100 p-2 sm:grid-cols-[1.2fr_1.5fr_8rem_6rem_2rem] sm:items-center sm:border-0 sm:p-0">
+          <div key={i} className="grid gap-2 rounded-lg border border-gray-100 p-2 sm:grid-cols-[1.2fr_1fr_1.5fr_6rem_5rem_2rem] sm:items-center sm:border-0 sm:p-0">
             <input value={row.name} onChange={(e) => update(i, { name: e.target.value })} placeholder="e.g. 5 GB / month" aria-label="Package name" className={inputCls} />
+            <input value={row.category ?? ""} onChange={(e) => update(i, { category: e.target.value })} maxLength={80} placeholder="Category" aria-label="Category" className={inputCls} />
             <input value={row.description} onChange={(e) => update(i, { description: e.target.value })} placeholder="e.g. About 10 hours of live video" aria-label="Description" className={inputCls} />
             <input
               type="number"
@@ -101,8 +106,7 @@ export function BandwidthManager({ initial }: { initial: BandwidthPackageInput[]
             No packages yet — the Video Bandwidth option stays hidden on products until there is at least one.
           </p>
         )}
-      </div>
-      <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
+      <div className="flex flex-wrap gap-4 pt-1 text-sm font-semibold">
         <button
           type="button"
           onClick={() => {
@@ -129,6 +133,7 @@ export function BandwidthManager({ initial }: { initial: BandwidthPackageInput[]
           </button>
         )}
       </div>
+      </fieldset>
     </section>
   );
 }

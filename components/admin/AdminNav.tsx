@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/installations", label: "Installations", icon: "🛠️" },
   { href: "/admin/products", label: "Products / Stock", icon: "📡" },
   { href: "/admin/add-ons", label: "Add-ons", icon: "🧩" },
+  { href: "/admin/reviews", label: "Reviews", icon: "★" },
   { href: "/admin/subscriptions", label: "Subscriptions", icon: "🔁" },
   { href: "/admin/payments", label: "Payments", icon: "💳" },
   { href: "/admin/invoices", label: "Invoices", icon: "🧾" },

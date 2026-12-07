@@ -26,6 +26,7 @@ function productJson(formData: FormData) {
     category: String(formData.get("category") ?? "").trim(),
     icon: String(formData.get("icon") ?? "").trim() || null,
     price: toInt(formData.get("price")),
+    promo_percent: toInt(formData.get("promo_percent")),
     subscription: toInt(formData.get("subscription")),
     tagline: String(formData.get("tagline") ?? "").trim(),
     description: String(formData.get("description") ?? "").trim() || null,
@@ -51,6 +52,7 @@ function cartOptionsJson(formData: FormData) {
   };
   return {
     hardware_options: list("hardware_options"),
+    use_default_hardware_options: formData.get("use_default_hardware_options") === "1",
     bandwidth_options: list("bandwidth_options"),
     add_on_slugs: formData.getAll("add_on_slugs").map(String),
     offers_bandwidth: formData.get("offers_bandwidth") === "1",
@@ -85,7 +87,7 @@ export async function createProduct(formData: FormData) {
   if (!res.ok) redirect(`/admin/products/new?error=${encodeURIComponent(await errorMessage(res))}`);
 
   revalidatePath("/admin/products");
-  revalidatePath("/products");
+  revalidatePath("/", "layout");
   redirect("/admin/products?saved=created");
 }
 
@@ -95,7 +97,7 @@ export async function updateProduct(id: number, formData: FormData) {
   if (!res.ok) redirect(`/admin/products/${id}/edit?error=${encodeURIComponent(await errorMessage(res))}`);
 
   revalidatePath("/admin/products");
-  revalidatePath("/products");
+  revalidatePath("/", "layout");
   redirect("/admin/products?saved=updated");
 }
 

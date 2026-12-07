@@ -97,6 +97,7 @@ export const heroFeatures = [
 
 export const testimonials = [
   {
+    id: "jomar-r",
     quote:
       "Sobrang panatag na ako kahit nasaan ako. Nakikita ko ang location ng truck ko real-time. Salamat TrackPro!",
     author: "Jomar R.",
@@ -104,6 +105,7 @@ export const testimonials = [
     location: "South Cotabato",
   },
   {
+    id: "cargo-rush",
     quote:
       "Thank You TrackPro for our GPS installation. We can now monitor all our trucks anytime from our office.",
     author: "Cargo Rush Trucking Services",
@@ -111,6 +113,7 @@ export const testimonials = [
     location: "Cagayan de Oro",
   },
   {
+    id: "mark-p",
     quote:
       "Yung anti-jammer feature talaga ang bumenta sakin. Kahit i-jam ng magnanakaw, gumagana pa rin yung tracker. Worth it!",
     author: "Mark P.",
@@ -118,6 +121,7 @@ export const testimonials = [
     location: "General Santos",
   },
   {
+    id: "ljd-trucking",
     quote:
       "Installation was fast and the support team is very responsive. Local team na kaya mo makausap, walang abroad call center.",
     author: "LJD Trucking Services",
@@ -690,6 +694,7 @@ export const footer = {
     { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Terms of Service", href: "/terms-of-service" },
     { label: "Warranty Policy", href: "/warranty-policy" },
+    { label: "Return and Refund Policy", href: "/return-and-refund-policy" },
     { label: "Service Agreement", href: "/service-agreement" },
   ],
   support: [

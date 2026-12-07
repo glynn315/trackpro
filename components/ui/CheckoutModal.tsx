@@ -62,13 +62,16 @@ export function CheckoutModal({
           : "",
         plan ? `    Subscription: ${plan.name} (${plan.billing_period})` : "",
         bandwidth ? `    Video bandwidth: ${bandwidth.name}` : "",
+        ...addOns.filter((addOn) => addOn.monthlySubscriptionPrice).map((addOn) =>
+          `    ${addOn.name} subscription: ${formatPrice((addOn.monthlySubscriptionPrice ?? 0) * l.qty)}/mo`
+        ),
       ].filter(Boolean);
     });
     return [
       ...lineDescriptions,
       "",
       `Hardware & add-ons: ${formatPrice(subtotal)}`,
-      planTotal > 0 ? `Platform subscription (first period): ${formatPrice(planTotal)}` : "",
+      planTotal > 0 ? `Subscriptions (first period): ${formatPrice(planTotal)}` : "",
       subscriptionTotal > 0 ? `Monthly subscription: ${formatPrice(subscriptionTotal)}/mo` : "",
       `Total: ${formatPrice(total)}`,
     ]
@@ -116,6 +119,7 @@ export function CheckoutModal({
           add_ons_installation: l.options.installation,
           bandwidth: l.options.bandwidth,
           plan: l.options.plan,
+          billing_period: l.options.billingPeriod,
         },
       }),
     }));
@@ -470,11 +474,11 @@ export function CheckoutModal({
                         <p className="text-xs text-muted">
                           {[
                             line.picked.hardware?.name,
-                            ...line.picked.addOns.map((a) => `+ ${a.name}${a.withInstallation ? " (with installation)" : ""}`),
+                            ...line.picked.addOns.map((a) => `+ ${a.name}${a.withInstallation ? " (with installation)" : ""}${a.monthlySubscriptionPrice ? ` + ${formatPrice(a.monthlySubscriptionPrice)}/mo per device` : ""}`),
                             line.picked.plan &&
                               (line.picked.bandwidth
-                                ? `${line.picked.plan.name} + ${line.picked.bandwidth.name}`
-                                : line.picked.plan.name),
+                                ? `${line.picked.plan.name} (${line.picked.plan.billing_period}) + ${line.picked.bandwidth.name}`
+                                : `${line.picked.plan.name} (${line.picked.plan.billing_period})`),
                           ]
                             .filter(Boolean)
                             .join(" · ") || `${formatPrice(line.picked.unitPrice)} each`}
@@ -495,7 +499,7 @@ export function CheckoutModal({
                   </div>
                   {planTotal > 0 && (
                     <div className="flex items-center justify-between">
-                      <dt className="text-muted">Subscription (first period)</dt>
+                      <dt className="text-muted">Subscriptions (first period)</dt>
                       <dd className="font-semibold text-ink">{formatPrice(planTotal)}</dd>
                     </div>
                   )}

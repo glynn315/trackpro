@@ -10,6 +10,7 @@ export type StorePlan = {
   name: string;
   price: number;
   billing_period: "yearly" | "monthly";
+  yearly_discount?: number;
   fleet_size: string | null;
   description: string;
   features: readonly string[];

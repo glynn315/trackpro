@@ -13,10 +13,12 @@ export type PickedImage = { image: string | null; image_url: string | null };
 export function ImagePicker({
   value,
   onChange,
+  onUploadingChange,
   label = "image",
 }: {
   value: PickedImage;
   onChange: (next: PickedImage) => void;
+  onUploadingChange?: (uploading: boolean) => void;
   label?: string;
 }) {
   const [uploading, setUploading] = useState(false);
@@ -24,23 +26,26 @@ export function ImagePicker({
   const input = useRef<HTMLInputElement>(null);
 
   async function upload(file: File | undefined) {
+    if (input.current) input.current.value = "";
     if (!file) return;
     setError("");
     if (!file.type.startsWith("image/")) return setError("Choose an image file.");
     if (file.size > MAX_MB * 1024 * 1024) return setError(`Larger than ${MAX_MB} MB.`);
     setUploading(true);
+    onUploadingChange?.(true);
     try {
       const body = new FormData();
       body.append("file", file);
       const res = await fetch("/api/admin/media", { method: "POST", body });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) setError(json?.errors?.file?.[0] ?? json?.message ?? "Upload failed.");
+      else if (json.data?.type !== "image") setError("Choose an image file.");
       else onChange({ image: json.data.path, image_url: json.data.url });
     } catch {
       setError("Upload failed — check your connection.");
     } finally {
       setUploading(false);
-      if (input.current) input.current.value = "";
+      onUploadingChange?.(false);
     }
   }
 
@@ -70,6 +75,7 @@ export function ImagePicker({
       {value.image_url && (
         <button
           type="button"
+          disabled={uploading}
           onClick={() => onChange({ image: null, image_url: null })}
           className="text-[10px] text-gray-400 hover:text-red-600"
         >
@@ -77,7 +83,7 @@ export function ImagePicker({
         </button>
       )}
       {error && <span className="max-w-24 text-center text-[10px] text-red-600">{error}</span>}
-      <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
     </div>
   );
 }

@@ -166,6 +166,7 @@ export async function savePlan(formData: FormData) {
     description: str(formData.get("description")) || null,
     fleet_size: str(formData.get("fleet_size")) || null,
     price: toInt(formData.get("price")),
+    yearly_discount: toInt(formData.get("yearly_discount")),
     billing_period: str(formData.get("billing_period")) || "monthly",
     features: lines("features"),
     recommended_for: lines("recommended_for"),
@@ -196,7 +197,7 @@ export async function savePlan(formData: FormData) {
   revalidatePath("/admin/subscriptions/plans");
   revalidatePath("/admin/subscriptions");
   revalidatePath("/plans");
-  revalidatePath("/products"); // product cards show plan prices
+  revalidatePath("/", "layout");
   redirect(`/admin/subscriptions/plans?saved=${encodeURIComponent(saved)}`);
 }
 
